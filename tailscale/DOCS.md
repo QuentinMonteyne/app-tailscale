@@ -476,7 +476,11 @@ This option is disabled by default.
 Since Tailscale 1.104 the Serve/Funnel listeners are bound to the `tailscale0`
 interface, so the host itself and other apps on it (e.g. Music Assistant) get
 "connection refused" when they connect to this node's own `*.ts.net` URL.
-Enabling this option restores the pre-1.104 behaviour. Note: the listeners
+Enabling this option restores the pre-1.104 behaviour. When
+`share_homeassistant` is enabled, it also excludes the `share_on_port` port
+from the app's "local" DNAT rule (which otherwise redirects the host's own
+connections to its tailnet IP to the host's primary address, where nothing
+listens on the Serve port). Note: the listeners
 then accept connections arriving on any interface. This environment variable
 is not documented by Tailscale and may change in future releases.
 

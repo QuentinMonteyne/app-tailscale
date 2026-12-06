@@ -31,6 +31,27 @@ function remove_forwarding() {
   fi
 }
 
+# Remove the Serve port exclusions added by tweaks.serve_allow_all_interfaces (any port)
+function remove_serve_exclusion() {
+  local cmd="${1}"
+  local ip_version="${2}"
+  local from_address="${3}"
+  local port
+
+  if bashio::var.has_value "${from_address}"; then
+    for port in $( \
+      ${cmd} -t nat -S OUTPUT \
+      | { grep -E "^-A OUTPUT -d ${from_address}/[0-9]+ -p tcp -m tcp --dport [0-9]+ -j RETURN$" || true ;} \
+      | sed -nr 's/^.*--dport\s([0-9]+)\s.*$/\1/p')
+    do
+      bashio::log.info "Removing the exclusion of Serve port ${port} from local forwarding (${ip_version})"
+      if ! ${cmd} -t nat -D OUTPUT -d "${from_address}" -p tcp --dport "${port}" -j RETURN; then
+        bashio::log.warning "Removing the exclusion of Serve port from local forwarding is unsuccessful (${ip_version})"
+      fi
+    done
+  fi
+}
+
 # Tailscale's IP addresses
 from_address_ipv4=$(/opt/tailscale ip -4 2>/dev/null || true)
 from_address_ipv6=$(/opt/tailscale ip -6 2>/dev/null || true)
@@ -39,3 +60,5 @@ remove_forwarding "iptables" "PREROUTING" "IPv4" "32" "${from_address_ipv4}" "in
 remove_forwarding "ip6tables" "PREROUTING" "IPv6" "128" "${from_address_ipv6}" "incoming"
 remove_forwarding "iptables" "OUTPUT" "IPv4" "32" "${from_address_ipv4}" "local"
 remove_forwarding "ip6tables" "OUTPUT" "IPv6" "128" "${from_address_ipv6}" "local"
+remove_serve_exclusion "iptables" "IPv4" "${from_address_ipv4}"
+remove_serve_exclusion "ip6tables" "IPv6" "${from_address_ipv6}"

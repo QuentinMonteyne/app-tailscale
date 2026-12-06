@@ -1,6 +1,6 @@
 ---
 name: Tailscale (serve all interfaces)
-version: 0.31.1-allif.1
+version: 0.31.1-allif.2
 slug: tailscale_allif
 description: Zero config VPN for building secure networks
 url: https://github.com/QuentinMonteyne/app-tailscale

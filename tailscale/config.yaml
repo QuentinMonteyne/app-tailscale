@@ -1,9 +1,9 @@
 ---
-name: Tailscale
-version: dev
-slug: tailscale
+name: Tailscale (serve all interfaces)
+version: 0.31.1-allif.1
+slug: tailscale_allif
 description: Zero config VPN for building secure networks
-url: https://github.com/hassio-addons/app-tailscale
+url: https://github.com/QuentinMonteyne/app-tailscale
 ingress: true
 ingress_port: 0
 ingress_stream: true
@@ -68,6 +68,7 @@ options:
   tweaks:
     always_use_derp: false
     force_noise_443: false
+    serve_allow_all_interfaces: false
   userspace_networking: false
 schema:
   accept_dns: bool
@@ -104,4 +105,5 @@ schema:
   tweaks:
     always_use_derp: bool
     force_noise_443: bool
+    serve_allow_all_interfaces: bool
   userspace_networking: bool

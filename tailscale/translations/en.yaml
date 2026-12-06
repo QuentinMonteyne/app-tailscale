@@ -162,6 +162,13 @@ configuration:
           When enabled forces the controlclient noise dialer to always use port 443 HTTPS
           connections to the controlplane and do not try the port 80 HTTP fast path.
           This option is disabled by default.
+      serve_allow_all_interfaces:
+        name: Serve on all interfaces
+        description: >-
+          When enabled sets TS_SERVE_ALLOW_ALL_INTERFACES=true, so Serve/Funnel
+          listeners are not bound to the tailscale0 interface. This lets the host
+          and its apps reach this node's own Serve URL.
+          This option is disabled by default.
   userspace_networking:
     name: Userspace networking mode
     description: >-

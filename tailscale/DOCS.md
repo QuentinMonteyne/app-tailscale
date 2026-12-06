@@ -91,6 +91,7 @@ taildrop: false
 tweaks:
   always_use_derp: false
   force_noise_443: false
+  serve_allow_all_interfaces: false
 userspace_networking: false
 ```
 
@@ -465,6 +466,19 @@ page][tailscale_machines] of the admin console. After the dropup you see
 `forcing port 443 dial due to recent noise dial` log entry, the app reconnects
 and usually remains connected, though not always. The root cause is unknown. In
 this case enabling this option can eliminate the temporary dropout.
+
+### Option: `tweaks.serve_allow_all_interfaces`
+
+When enabled sets `TS_SERVE_ALLOW_ALL_INTERFACES=true` for tailscaled.
+
+This option is disabled by default.
+
+Since Tailscale 1.104 the Serve/Funnel listeners are bound to the `tailscale0`
+interface, so the host itself and other apps on it (e.g. Music Assistant) get
+"connection refused" when they connect to this node's own `*.ts.net` URL.
+Enabling this option restores the pre-1.104 behaviour. Note: the listeners
+then accept connections arriving on any interface. This environment variable
+is not documented by Tailscale and may change in future releases.
 
 ### Option: `userspace_networking`
 

@@ -162,6 +162,13 @@ configuration:
           When enabled forces the controlclient noise dialer to always use port 443 HTTPS
           connections to the controlplane and do not try the port 80 HTTP fast path.
           This option is disabled by default.
+      serve_allow_all_interfaces:
+        name: Allow local access to Serve
+        description: >-
+          When enabled, the host itself and other apps running on it can connect to
+          this device's own Serve URL (sets TS_SERVE_ALLOW_ALL_INTERFACES and excludes
+          the Serve port from the local forwarding).
+          This option is disabled by default.
   userspace_networking:
     name: Userspace networking mode
     description: >-

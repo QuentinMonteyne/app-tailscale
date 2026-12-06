@@ -91,6 +91,7 @@ taildrop: false
 tweaks:
   always_use_derp: false
   force_noise_443: false
+  serve_allow_all_interfaces: false
 userspace_networking: false
 ```
 
@@ -465,6 +466,29 @@ page][tailscale_machines] of the admin console. After the dropup you see
 `forcing port 443 dial due to recent noise dial` log entry, the app reconnects
 and usually remains connected, though not always. The root cause is unknown. In
 this case enabling this option can eliminate the temporary dropout.
+
+### Option: `tweaks.serve_allow_all_interfaces`
+
+When enabled, the host itself and other apps running on it can connect to this
+device's own Serve URL (e.g. `https://homeassistant.tail1234.ts.net`).
+
+This option is disabled by default.
+
+Since Tailscale 1.104 the Serve listeners are bound to the `tailscale0`
+interface, and the app also redirects the host's own connections to its tailnet
+IP to the host's primary address. As a result, an app that calls Home
+Assistant's external URL from the host (e.g. Music Assistant's "Sign in with
+Home Assistant" token exchange) gets "connection refused". This option sets
+`TS_SERVE_ALLOW_ALL_INTERFACES=true` for tailscaled (restoring the pre-1.104
+behaviour) and, when `share_homeassistant` is enabled, excludes the
+`share_on_port` port from that redirection.
+
+**Note:** _The host must be able to resolve the tailnet name, see the "DNS"
+section of this documentation._
+
+**Note:** _The Serve listeners then accept connections arriving on any
+interface. `TS_SERVE_ALLOW_ALL_INTERFACES` is not documented by Tailscale and
+may change in future releases._
 
 ### Option: `userspace_networking`
 

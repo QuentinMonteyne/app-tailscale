@@ -81,6 +81,27 @@ function setup_forwarding() {
   fi
 }
 
+# With tweaks.serve_allow_all_interfaces, exclude the Serve port from the "local" DNAT,
+# so the host itself (and apps on it) reach tailscaled's Serve listener on the tailnet IP
+# instead of being redirected to the host's primary address, where nothing listens on that port
+function setup_serve_exclusion() {
+  local cmd="${1}"
+  local ip_version="${2}"
+  local from_address="${3}"
+  local port="${4}"
+
+  if bashio::var.has_value "${from_address}"; then
+    if ${cmd} -t nat -C OUTPUT -d "${from_address}" -p tcp --dport "${port}" -j RETURN 2>/dev/null; then
+      bashio::log.notice "Serve port ${port} is already excluded from local forwarding (${ip_version})"
+    else
+      bashio::log.info "Excluding Serve port ${port} on ${from_address} from local forwarding (${ip_version})"
+      if ! ${cmd} -t nat -I OUTPUT 1 -d "${from_address}" -p tcp --dport "${port}" -j RETURN; then
+        bashio::log.warning "Excluding Serve port from local forwarding is unsuccessful (${ip_version})"
+      fi
+    fi
+  fi
+}
+
 if ! eval "bashio::api.supervisor GET /network/interface/default/info false &> /dev/null ${LOG_FD}> /dev/null"; then
   bashio::log.warning \
     "The host has no primary (default) interface, can't forward incoming tailnet connections to the host." \
@@ -98,4 +119,11 @@ else
   setup_forwarding "ip6tables" "PREROUTING" "IPv6" "128" "${from_address_ipv6}" "${to_address_ipv6}" "incoming"
   setup_forwarding "iptables" "OUTPUT" "IPv4" "32" "${from_address_ipv4}" "${to_address_ipv4}" "local"
   setup_forwarding "ip6tables" "OUTPUT" "IPv6" "128" "${from_address_ipv6}" "${to_address_ipv6}" "local"
+
+  if bashio::config.true "tweaks.serve_allow_all_interfaces" \
+    && ! bashio::config.equals "share_homeassistant" "disabled"
+  then
+    setup_serve_exclusion "iptables" "IPv4" "${from_address_ipv4}" "$(bashio::config 'share_on_port')"
+    setup_serve_exclusion "ip6tables" "IPv6" "${from_address_ipv6}" "$(bashio::config 'share_on_port')"
+  fi
 fi

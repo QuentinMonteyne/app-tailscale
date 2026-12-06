@@ -42,6 +42,14 @@ if bashio::config.true "tweaks.force_noise_443"; then
   bashio::log.notice "You have enabled force_noise_443, forcing Tailscale Noise control traffic over port 443"
 fi
 
+# If serve_allow_all_interfaces enabled, set TS_SERVE_ALLOW_ALL_INTERFACES=true
+# Since Tailscale 1.104 Serve/Funnel listeners are bound to tailscale0 (SO_BINDTODEVICE),
+# so the host itself (and apps on it) cannot reach this node's own Serve URL.
+if bashio::config.true "tweaks.serve_allow_all_interfaces"; then
+  export TS_SERVE_ALLOW_ALL_INTERFACES=true
+  bashio::log.notice "You have enabled serve_allow_all_interfaces, Serve/Funnel listeners accept connections on all interfaces"
+fi
+
 # Configure awk for log supression
 if bashio::config.true 'log_suppression'; then
   bashio::log.notice \
